@@ -1,5 +1,7 @@
 streamlit
 pandas
-scikit-learn
 tensorflow
+scikit-learn
+pillow
+plotly
 xgboost
