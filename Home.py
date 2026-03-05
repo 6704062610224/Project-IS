@@ -66,8 +66,8 @@ st.markdown("""
     <h4 style='margin-top: 0; color: #00d2ff;'>🛠️ Core Technologies:</h4>
     <ul style='list-style-type: none; padding-left: 0;'>
         <li>🔹 <b>Web:</b> Python & Streamlit</li>
-        <li>🔹 <b>ML:</b> Random Forest, XGBoost, SVM</li>
-        <li>🔹 <b>Vision:</b> CNN - MobileNetV2</li>
+        <li>🔹 <b>Machine Learning:</b> Random Forest, XGBoost, SVM</li>
+        <li>🔹 <b>Neural Network:</b> CNN - MobileNetV2</li>
     </ul>
 </div>
 """, unsafe_allow_html=True)

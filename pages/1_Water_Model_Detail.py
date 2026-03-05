@@ -1,161 +1,107 @@
 import streamlit as st
 import pandas as pd
 
-# ตั้งค่าหน้ากระดาษให้เหมือนตัวอย่างโปรเจคเดิม
-st.set_page_config(page_title="Water Quality Model Detail", layout="wide", page_icon="📄")
+# 1. ตั้งค่าหน้ากระดาษตามโจทย์ข้อ 4
+st.set_page_config(page_title="Water Model Development", layout="wide", page_icon="💧")
 
-# --- Custom CSS สำหรับการตกแต่ง ---
+# --- Custom CSS เพื่อความเป็นมืออาชีพและ scannability ---
 st.markdown("""
     <style>
     .main { background-color: #0e1117; }
-    .stMarkdown h1, h2, h3 { color: #ffffff; }
-    
-    /* สไตล์กล่องข้อความอธิบาย Features */
-    .feature-box {
-        background-color: #161b22;
-        padding: 20px;
-        border-radius: 10px;
-        border-left: 5px solid #ff4b4b;
-        margin-bottom: 20px;
-    }
-    
-    /* สไตล์กล่องความไม่สมบูรณ์ของข้อมูล */
-    .imperfection-box {
-        background-color: #1c1c0c;
-        padding: 20px;
-        border-radius: 10px;
-        border: 1px solid #856404;
-        color: #ffcc00;
-        margin-bottom: 20px;
-    }
-
-    /* สไตล์ขั้นตอน Pipeline */
-    .pipeline-step {
-        background-color: #1e2130;
-        padding: 15px;
-        border-radius: 8px;
-        border-left: 5px solid #4CAF50;
-        margin-bottom: 10px;
-    }
-
-    /* สไตล์ System Workflow */
-    .workflow-container {
-        background-color: #161b22;
-        padding: 25px;
-        border-radius: 15px;
-        border: 1px solid #30363d;
-    }
-    
-    .factor-title { color: #4CAF50; font-size: 1.2rem; font-weight: bold; }
-    .factor-desc { color: #8b949e; font-size: 0.9rem; }
+    .content-card { background-color: #161b22; padding: 25px; border-radius: 15px; border: 1px solid #30363d; margin-bottom: 20px; }
+    .header-text { color: #58a6ff; font-weight: 800; margin-bottom: 15px; }
+    .theory-box { background-color: #131720; padding: 20px; border-radius: 10px; border-left: 5px solid #00d2ff; }
+    .step-label { color: #2ecc71; font-weight: bold; }
+    .imperfection-box { background-color: #1c1c0c; padding: 20px; border-radius: 10px; border: 1px solid #856404; color: #ffcc00; margin-bottom: 20px; }
+    .workflow-step { background-color: #1a1c24; padding: 15px; border-radius: 10px; border-left: 5px solid #ff4b4b; margin-top: 10px; }
     </style>
     """, unsafe_allow_html=True)
 
-# --- ส่วนที่ 1: รายละเอียดข้อมูลและคุณลักษณะ ---
-st.markdown("## 📄 รายละเอียดข้อมูลและแบบจำลอง (Water Quality)")
+st.title("💧 แนวทางการพัฒนาแบบจำลองวิเคราะห์คุณภาพน้ำ")
+st.markdown("รายละเอียดกระบวนการสร้างระบบ AI สำหรับประเมินความปลอดภัยของน้ำดื่มด้วยเทคโนโลยี Ensemble Learning")
+st.divider()
 
-st.markdown("### 1. 📁 ข้อมูล Dataset และคุณลักษณะ (Features)")
-st.write("**ที่มาของข้อมูล:** https://www.kaggle.com/datasets/adityakadiwal/water-potability")
+# --- ส่วนที่ 1: การเตรียมข้อมูล (Data Preparation) ---
+st.markdown("<h2 class='header-text'>1. ⚙️ การเตรียมข้อมูล (Data Preparation)</h2>", unsafe_allow_html=True)
+col_data1, col_data2 = st.columns([1.5, 1])
 
-# รายละเอียด Features
 st.markdown("""
-    <div class="feature-box">
-        <h4 style='margin-top:0;'>🔍 รายละเอียด Features ทั้งหมด</h4>
+    <div class='content-card'>
+        <h4>📊 การจัดการคุณลักษณะ (Feature Management)</h4>
         <ul>
-            <li><b>ข้อมูลพื้นฐานทางเคมี:</b> ph (ความเป็นกรด-ด่าง), Hardness (ความกระด้าง)</li>
-            <li><b>สารละลายและแร่ธาตุ:</b> Solids (TDS), Chloramines, Sulfate, Conductivity</li>
-            <li><b>สิ่งเจือปนและคุณภาพ:</b> Organic_carbon, Trihalomethanes, Turbidity (ความขุ่น)</li>
-            <li><b>เป้าหมาย (Target):</b> Potability (0: ไม่ปลอดภัย, 1: ปลอดภัย)</li>
+            <li><b>Feature Selection:</b> คัดเลือกปัจจัยทางเคมี 9 รายการ เช่น pH, Sulfate, และ Cholramines</li>
+            <li><b>Missing Value Imputation:</b> เติมค่าว่างด้วยค่าเฉลี่ย (Mean) โดยแยกตามกลุ่มผลลัพธ์ Potability เพื่อรักษาความแม่นยำ</li>
+            <li><b>Feature Scaling:</b> ใช้ <b>StandardScaler</b> เพื่อปรับช่วงข้อมูลให้เท่ากัน ป้องกันโมเดลให้น้ำหนักกับค่าที่สูงเกินไป</li>
         </ul>
     </div>
     """, unsafe_allow_html=True)
 
-# ความไม่สมบูรณ์ของข้อมูล
 st.markdown("""
     <div class="imperfection-box">
-        <h4 style='margin-top:0;'>⚠️ ความไม่สมบูรณ์ของข้อมูล (Data Imperfection):</h4>
-        1. <b>Missing Values:</b> ตรวจพบข้อมูลสูญหายในคอลัมน์ ph, Sulfate และ Trihalomethanes <br>
-        2. <b>Class Imbalance:</b> สัดส่วนน้ำที่ดื่มไม่ได้ (0) มีมากกว่าน้ำที่ดื่มได้ (1) <br>
-        3. <b>Feature Variation:</b> ข้อมูลมีหน่วยวัดที่ต่างกันมาก เช่น ph (0-14) และ Solids (หลักหมื่น)
+        <h4 style='margin-top:0;'>⚠️ ข้อมูลที่ไม่สมบูรณ์ (Data Imperfection)</h4>
+        <ul>
+            <li>ตรวจพบค่าว่าง (Null) จำนวนมากในคอลัมน์ pH และ Sulfate</li>
+            <li>สัดส่วนข้อมูลมีความไม่สมดุล (Class Imbalance) ระหว่างน้ำที่ดื่มได้และไม่ได้</li>
+        </ul>
     </div>
     """, unsafe_allow_html=True)
 
-# --- ส่วนที่ 2: กระบวนการจัดการข้อมูล (Data Pipeline) ---
-st.divider()
-st.markdown("### 2. ⚙️ กระบวนการเตรียมข้อมูล (Data Pipeline)")
-
-# 2.1 Data Cleaning
-st.write("📌 **Data Cleaning**")
-cleaning_list = [
-    "1. **Column Name Standardization** — ปรับชื่อคอลัมน์ให้เป็น lowercase และใช้ underscore",
-    "2. **Handling Missing Values** — เติมค่าว่างด้วยค่าเฉลี่ย (Mean) แยกตามกลุ่ม Potability",
-    "3. **Duplicate Removal** — ตรวจสอบและกำจัดข้อมูลที่ซ้ำซ้อนด้วย `drop_duplicates()`",
-    "4. **Outlier Detection** — ตรวจสอบค่าสารเคมีที่ผิดปกติทางสถิติเพื่อป้องกันโมเดลคลาดเคลื่อน"
-]
-for step in cleaning_list:
-    st.markdown(f'<div class="pipeline-step">{step}</div>', unsafe_allow_html=True)
-
-# 2.2 Feature Engineering
-st.write("")
-st.write("🛠️ **Feature Engineering**")
-st.write("ขั้นตอนการสร้างและปรับแต่งฟีเจอร์เพิ่มเติมเพื่อเพิ่มประสิทธิภาพของโมเดล:")
-
-fe_data = {
-    "Feature / Process": [
-        "Missing Data Imputation",
-        "Feature Scaling",
-        "Data Splitting",
-        "Model Integration"
-    ],
-    "วิธีการ (Methodology)": [
-        "ใช้ .fillna() โดยอ้างอิงค่าเฉลี่ยจากกลุ่มเป้าหมายเพื่อรักษาความสัมพันธ์ของข้อมูล",
-        "ใช้ **StandardScaler** ปรับค่า Feature ทั้งหมดให้มีค่าเฉลี่ยเป็น 0 และ SD เป็น 1",
-        "แบ่งข้อมูลออกเป็นชุด Train (80%) และ Test (20%) เพื่อประเมินผลประสิทธิภาพ",
-        "รวมผลพยากรณ์จากโมเดล Ensemble เข้ากับระบบ Voting Classifier"
-    ]
-}
-st.table(pd.DataFrame(fe_data))
-
-# --- ส่วนที่ 3: แบบจำลองที่ใช้ ---
-st.divider()
-st.markdown("### 3. 🧠 แบบจำลองที่ใช้ (Models)")
-st.write("เทคนิค Ensemble Learning แบบ **Soft Voting** เพื่อความแม่นยำสูงสุด")
-
-
-
-col_m1, col_m2, col_m3 = st.columns(3)
-with col_m1:
-    st.success("#### Random Forest\nจัดการข้อมูลที่มีความแปรปรวนสูงได้ดี")
-with col_m2:
-    st.success("#### XGBoost\nเน้นความแม่นยำสูงสุดด้วยการเรียนรู้แบบ Gradient")
-with col_m3:
-    st.success("#### SVM\nหาพื้นที่แบ่งแยกกลุ่มข้อมูลที่ซับซ้อนได้อย่างชัดเจน")
-
-# --- ส่วนที่ 4: System Workflow ---
-st.divider()
-st.markdown("### ⚙️ ขั้นตอนการทำงานและการวิเคราะห์ (System Workflow)")
-
+# --- ส่วนที่ 2: ทฤษฎีของอัลกอริทึม (Algorithm Theory) ---
+st.markdown("<h2 class='header-text'>2. 📚 ทฤษฎีของอัลกอริทึมที่พัฒนา (Algorithm Theory)</h2>", unsafe_allow_html=True)
 st.markdown("""
-    <div class="workflow-container">
-        <h4 style='color: #4CAF50; margin-top:0;'>🔍 ขั้นตอนวิเคราะห์ End-to-End Pipeline แบบละเอียด</h4>
-        <ol style='line-height: 2;'>
-            <li><b>Data Input:</b> รับค่าคุณสมบัติของน้ำ 9 ปัจจัยผ่านหน้าแอปพลิเคชัน</li>
-            <li><b>Preprocessing:</b> ดำเนินการเติมค่าว่างทางสถิติและเตรียมฟีเจอร์ด้วยระบบ Pipeline</li>
-            <li><b>Standardization:</b> ปรับสเกลข้อมูลให้เท่ากันด้วย <b>StandardScaler</b> เพื่อความเสถียร</li>
-            <li><b>Ensemble Voting:</b> ส่งข้อมูลไปยัง 3 โมเดลเพื่อสรุปผลด้วยวิธี Soft Voting</li>
-        </ol>
+<div class='content-card'>
+    <div class='theory-box'>
+        <h4>🚀 Ensemble Learning & Soft Voting</h4>
+        <p>หัวใจสำคัญของโปรเจคนี้คือการใช้เทคนิค <b>Ensemble Learning</b> เพื่อรวมจุดแข็งของหลายอัลกอริทึมเข้าด้วยกัน:</p>
+        <ul>
+            <li><b>Random Forest:</b> ใช้ Decision Trees หลายต้นมาช่วยกันตัดสินใจเพื่อลดความผิดพลาด</li>
+            <li><b>XGBoost:</b> อัลกอริทึมที่เน้นการเรียนรู้จากข้อผิดพลาดในรอบก่อนหน้าเพื่อเพิ่มความแม่นยำสูง</li>
+            <li><b>SVM:</b> ค้นหาขอบเขตการแบ่งข้อมูลที่ดีที่สุดในมิติที่ซับซ้อน</li>
+            <li><b>Soft Voting:</b> การนำค่าความน่าจะเป็นจากทุกโมเดลมาหาค่าเฉลี่ยเพื่อผลลัพธ์ที่เชื่อถือได้ที่สุด</li>
+        </ul>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+
+# --- ส่วนที่ 3: ขั้นตอนการพัฒนาโมเดล (Model Development Steps) ---
+st.markdown("<h2 class='header-text'>3. 🧪 ขั้นตอนการพัฒนาโมเดล (Model Development Steps)</h2>", unsafe_allow_html=True)
+with st.container():
+    st.markdown("""
+    <div class='content-card'>
+        <span class='step-label'>Step 1: EDA & Cleaning</span> - วิเคราะห์ความสัมพันธ์ของปัจจัยน้ำและจัดการค่าที่หายไป<br><br>
+        <span class='step-label'>Step 2: Pipeline Creation</span> - สร้างระบบเตรียมข้อมูลอัตโนมัติเพื่อให้ผลการทดสอบเสถียร<br><br>
+        <span class='step-label'>Step 3: Model Hyperparameter Tuning</span> - ปรับแต่งค่าพารามิเตอร์ของแต่ละโมเดลให้มีประสิทธิภาพสูงสุด<br><br>
+        <span class='step-label'>Step 4: Integration</span> - รวมโมเดลเข้าด้วยกันด้วยระบบ Voting และทดสอบความแม่นยำด้วยข้อมูลส่วนที่ไม่เคยเห็น (Test Set)
     </div>
     """, unsafe_allow_html=True)
 
-st.write("")
-st.markdown("#### 📖 ปัจจัยหลักที่มีผลต่อการทำนายสูงสุด")
-f_col1, f_col2, f_col3 = st.columns(3)
-with f_col1:
-    st.markdown('<p class="factor-title">pH Level</p><p class="factor-desc">ระดับความเป็นกรด-ด่าง</p>', unsafe_allow_html=True)
-with f_col2:
-    st.markdown('<p class="factor-title">Sulfate</p><p class="factor-desc">ปริมาณแร่ธาตุซัลเฟต</p>', unsafe_allow_html=True)
-with f_col3:
-    st.markdown('<p class="factor-title">Solids (TDS)</p><p class="factor-desc">ปริมาณสารละลายรวม</p>', unsafe_allow_html=True)
+# --- ส่วนที่ 4: กลไกการทำงานของระบบ (How the System Works) [ส่วนที่เพิ่มใหม่] ---
+st.markdown("<h2 class='header-text'>4. ⚙️ กลไกการทำงานของระบบ (How the System Works)</h2>", unsafe_allow_html=True)
+with st.container():
+    st.markdown("""
+    <div class='content-card'>
+        อธิบายขั้นตอนการประมวลผลข้อมูลตั้งแต่รับค่าจนถึงการสรุปผลการวิเคราะห์:
+        <div class='workflow-step'>
+            <b>1. Data Ingestion:</b> ระบบรับค่าคุณสมบัติทางเคมี 9 ปัจจัยจากผู้ใช้งานผ่านหน้าจอ Interface
+        </div>
+        <div class='workflow-step'>
+            <b>2. Sequential Processing:</b> ข้อมูลถูกส่งเข้า Pipeline เพื่อเติมค่าว่างและปรับสเกล (Scaling) ให้พร้อมสำหรับการคำนวณ
+        </div>
+        <div class='workflow-step'>
+            <b>3. Parallel Prediction:</b> ข้อมูลที่พร้อมแล้วจะถูกส่งไปยัง Random Forest, XGBoost และ SVM เพื่อให้แต่ละโมเดลประมวลผลพร้อมกัน
+        </div>
+        <div class='workflow-step'>
+            <b>4. Soft Voting Consensus:</b> ระบบนำค่าความน่าจะเป็น (Probability) จากทั้ง 3 โมเดลมาหาค่าเฉลี่ย เพื่อสรุปผลลัพธ์สุดท้ายว่าน้ำปลอดภัยหรือไม่
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-st.divider()
-st.info("🎯 **เป้าหมาย:** เครื่องมือคัดกรองความปลอดภัยของน้ำดื่มเบื้องต้นด้วยเทคโนโลยีปัญญาประดิษฐ์")
+st.markdown("<h2 class='header-text'>5. 🔗 แหล่งอ้างอิงข้อมูล (Data References)</h2>", unsafe_allow_html=True)
+st.markdown("""
+<div class='content-card' style='border-left: 5px solid #ffcc00;'>
+    <b>ชื่อชุดข้อมูล:</b> Water Potability Dataset<br>
+    <b>แหล่งที่มา:</b> <a href='https://www.kaggle.com/datasets/adityakadiwal/water-potability' target='_blank'>Kaggle - Water Potability</a><br>
+    <b>จำนวนข้อมูล:</b> 3,276 รายการ พร้อมคุณลักษณะทางเคมี 9 ปัจจัย<br>
+</div>
+""", unsafe_allow_html=True)
