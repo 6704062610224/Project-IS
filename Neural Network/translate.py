@@ -7,7 +7,7 @@ base_path = 'raw-img'
 translation_dict = {
     'cane': 'dog',
     'cavallo': 'horse',
-    'elefante': 'elefante', # ทับศัพท์
+    'elephant': 'elephant', # ทับศัพท์
     'farfalla': 'butterfly',
     'gallina': 'chicken',
     'gatto': 'cat',
